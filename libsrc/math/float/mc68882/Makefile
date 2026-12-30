@@ -1,7 +1,7 @@
 
 include ../../../Make.config
 
-SOURCES = $(wildcard asm/*.asm) $(wildcard c/sccz80/*.asm) asm/mc68882.inc mc68882.lst
+SOURCES = $(wildcard asm/*.asm) $(wildcard c/sccz80/*.asm) $(wildcard stdlib/*.asm) asm/mc68882.inc mc68882.lst
 
 LIBS = $(addprefix $(OUTPUT_DIRECTORY)/, mc68882.lib mc68882_ixiy.lib mc68882_z180.lib)
 

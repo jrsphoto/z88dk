@@ -1,5 +1,5 @@
 ;
-; asm_mc68882_fload, asm_mc68882_lload - send an operand to the FPU
+; asm_mc68882_fload, asm_mc68882_lload, asm_mc68882_lop - send an operand to the FPU
 ;
 
     SECTION code_crt_init
@@ -20,6 +20,7 @@
 
     PUBLIC  asm_mc68882_fload
     PUBLIC  asm_mc68882_lload
+    PUBLIC  asm_mc68882_lop
 
     EXTERN  asm_mc68882_waitidle
 
@@ -31,6 +32,11 @@
     ; asm_mc68882_lload: FP0 = signed long
     ;
     ; enter : dehl = signed long
+    ;
+    ; asm_mc68882_lop: FP0 = FP0 <op> signed long
+    ;
+    ; enter : dehl = signed long
+    ;         c = __FPU_OP_
     ;
     ; The FPU is left working. The next command waits for it.
     ;
@@ -46,9 +52,10 @@
     jr command
 
 .asm_mc68882_lload
+    ld c,__FPU_OP_FMOVE
+.asm_mc68882_lop
     call asm_mc68882_waitidle
     ret C
-    ld c,__FPU_OP_FMOVE
     ld a,__FPU_CMD_LONG_IN
 
 .command

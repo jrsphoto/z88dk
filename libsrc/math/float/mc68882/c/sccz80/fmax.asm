@@ -1,0 +1,12 @@
+
+    SECTION code_fp_mc68882
+
+    PUBLIC  fmax
+    EXTERN  asm_mc68882_fmax_callee
+    EXTERN  l_mc68882_noncallee
+
+    ; stack = left, right, ret. The caller takes them off.
+
+.fmax
+    ld bc,asm_mc68882_fmax_callee
+    jp l_mc68882_noncallee
