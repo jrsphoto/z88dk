@@ -13,9 +13,7 @@
 
     ; The program before this one may have been stopped in the middle of an
     ; instruction. The MC68882 only recognises an abort while an instruction
-    ; is open, so abort only if it does not become idle by itself. A null
-    ; primitive is not proof that it is: the FPU also answers one half way
-    ; through an operand.
+    ; is open, so abort only if it does not become idle by itself.
     ;
     ; exit  : carry clear, ready
     ;         carry set, no FPU, or it did not become idle

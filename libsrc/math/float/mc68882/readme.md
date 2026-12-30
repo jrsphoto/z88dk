@@ -32,6 +32,17 @@ the new library.
   32768 polls before it gives up.
 - An interrupt handler must not use floating point while the program does.
 
+## Speed
+
+Measured on a Z180 at 18.432 MHz with an MC68882 at 25 MHz, against math32
+built with `-clib=z180`:
+
+| | MC68882 | math32 |
+|---|---:|---:|
+| add | 70.0 us | 29.2 us |
+| multiply | 70.0 us | 58.4 us |
+| divide | 74.6 us | 242.5 us |
+
 ## Emulator
 
 `z88dk-ticks -fpu 40` adds an MC68882 at port 0x40, and `-fputrace` prints
