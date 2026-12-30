@@ -130,6 +130,7 @@ static int      oplen;              /* bytes the current primitive asked for */
 static int      opclass, fmt, dreg, opmode;
 
 static unsigned long viol_count, abort_count, odd_abort_count, bsun_count;
+static unsigned long unmodelled_count;  /* instructions this model cannot do */
 static unsigned long save_count, restore_count, notready_count;
 
 /* --- FSAVE and FRESTORE ------------------------------------------------
@@ -545,8 +546,9 @@ static void arith(int d, double s)
             fp[d] = sin(s);
         } else {
             fprintf(stderr, "[68882] opmode $%02X is not modelled; "
-                            "FP%d left unchanged\n", opmode, d);
-            return;
+                            "FP%d is a NaN\n", opmode, d);
+            unmodelled_count++;
+            fp[d] = NAN;
         }
         break;
     }
@@ -611,6 +613,7 @@ static void start_command(void)
     default:
         fprintf(stderr, "[68882] opclass %d (command $%04X) is not modelled\n",
                 opclass, command);
+        unmodelled_count++;
         response = PRIM_NULL_IDLE;
         set_state(ST_IDLE);
         break;
@@ -1050,6 +1053,7 @@ int mc68882_in(int port)
 
     case CIR_REGSELECT: case CIR_REGSELECT + 1:
         fprintf(stderr, "[68882] FMOVEM register select is not modelled\n");
+        unmodelled_count++;
         v = 0xff;
         break;
 
@@ -1074,6 +1078,9 @@ void mc68882_summary(void)
     if (c_fpu_base < 0) return;
     fprintf(stderr, "[68882] %lu protocol violation(s), %lu abort(s)",
             viol_count, abort_count);
+    if (unmodelled_count)
+        fprintf(stderr, ", %lu INSTRUCTION(S) NOT MODELLED, answers are wrong",
+                unmodelled_count);
     if (odd_abort_count)
         fprintf(stderr, ", %lu of them outside an abort window", odd_abort_count);
     if (save_count || restore_count)
