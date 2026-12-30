@@ -50,7 +50,6 @@ int      c_fpu_trace = 0;       /* set by -fputrace */
 /* Null: function 01000, bit 8 = IA, bit 1 = PF (1 = idle), bit 0 = TF.    */
 #define PRIM_NULL_IDLE      0x0802  /* CA=0 PC=0 IA=0 PF=1: idle, nothing expected */
 #define PRIM_NULL_BUSY      0x8900  /* CA=1 PC=0 IA=1 PF=0: come again, 7.2.6      */
-#define PRIM_NULL_RUNNING   0x0800  /* CA=0 PC=0 IA=0 PF=0: executing, no response */
 
 /* The answer to a conditional predicate is a null primitive with TF, bit 0,
  * carrying the result (7.2.7).
@@ -649,12 +648,16 @@ static void response_was_read(void)
     }
     if (state != ST_CMD) return;
 
+    /* Measured on a real chip: once the request has been read it answers come
+     * again until the last byte of an operand has gone in, but it answers
+     * idle straight away when it has an operand to give. */
     if (opclass == 2) {
         set_state(ST_XFER_IN);
+        response = PRIM_NULL_BUSY;
     } else if (opclass == 3) {
         set_state(ST_XFER_OUT);
+        response = PRIM_NULL_IDLE;
     }
-    response = PRIM_NULL_RUNNING;
     opn = 0;
 }
 
